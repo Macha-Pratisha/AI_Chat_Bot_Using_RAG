@@ -1,0 +1,72 @@
+Large Language Models and Prompt Engineering
+
+What Are Large Language Models?
+
+Large Language Models (LLMs) are neural networks trained on massive corpora of text using a self-supervised objective, typically next-token prediction. Through this process — seeing hundreds of billions of tokens of text and learning to predict the next word — these models develop emergent capabilities including language understanding, reasoning, code generation, summarization, translation, and question answering.
+
+The architecture underlying most modern LLMs is the Transformer, introduced by Vaswani et al. in 2017. The key innovation of the Transformer is the self-attention mechanism, which allows the model to weigh the relevance of every other token in the context window when processing each token. This enables modeling of long-range dependencies that earlier architectures like RNNs and LSTMs struggled with.
+
+Notable LLMs include GPT-4 and GPT-3.5 (OpenAI), Claude 3 (Anthropic), Gemini (Google DeepMind), Llama 3 (Meta), and Mistral (Mistral AI). These models differ in size (number of parameters), training data, alignment approach, and context window length, but share the fundamental Transformer architecture.
+
+The Role of the System Prompt
+
+When using an LLM via an API, most providers expose a system prompt (also called a system message) that is prepended to the conversation. The system prompt sets the model's persona, constraints, and instructions before any user input. It is the primary mechanism through which developers control model behavior.
+
+In RAG applications, the system prompt is used to enforce grounding — instructing the model to answer only from the provided context and to explicitly decline when the context does not contain sufficient information. A well-crafted system prompt for a RAG Q&A bot typically includes instructions such as:
+
+- Answer only from the provided context excerpts.
+- Do not use your training data or outside knowledge.
+- If the answer is not present in the context, say "I don't know" rather than speculating.
+- Always cite the source document and page number for every claim.
+
+Without explicit grounding instructions, LLMs will attempt to answer from their parametric memory, potentially producing confident but incorrect information (hallucination).
+
+Prompt Engineering Fundamentals
+
+Prompt engineering is the practice of designing inputs to LLMs to reliably elicit desired outputs. It encompasses the system prompt, the structure of the user message, and the formatting of any in-context examples.
+
+Key techniques include:
+
+Zero-Shot Prompting: Asking the model to perform a task with no examples. Works well for tasks the model has seen often during training (summarization, translation) but may fail on novel formats.
+
+Few-Shot Prompting: Including 2–5 examples of the desired input-output format in the prompt. Significantly improves performance on structured tasks like information extraction, classification, or formatted generation.
+
+Chain-of-Thought (CoT) Prompting: Instructing the model to "think step by step" before giving a final answer. CoT dramatically improves performance on multi-step reasoning tasks such as mathematical word problems and logical inference. The reasoning steps serve as a scratchpad that helps the model track intermediate results.
+
+Role Prompting: Assigning a persona to the model ("You are an expert lawyer") which has been shown to improve performance on domain-specific tasks by activating relevant patterns from training.
+
+Structured Output Prompting: Instructing the model to respond in a specific format (JSON, XML, Markdown table). Useful for downstream programmatic processing. Combining structured output instructions with examples (few-shot) produces the most reliable results.
+
+Context Window and Token Limits
+
+Every LLM has a maximum context window — the total number of tokens it can process in a single request (combining the system prompt, conversation history, and generation). Token limits range from 4096 tokens for older models to 128,000 or more for modern models like GPT-4 Turbo and Claude 3.
+
+In RAG applications, the retrieved chunks must fit within the context window along with the system prompt and the user's question. If the chunks are too long or too many, they will exceed the context limit, causing an API error or forcing the model to truncate the context. For this reason, chunk size and the number of retrieved chunks (top-k) must be tuned based on the context window of the LLM being used.
+
+Token counting is performed by a tokenizer specific to each model family. OpenAI models use tiktoken; Anthropic models use their own tokenizer. As a rough rule of thumb, 1 token ≈ 0.75 words in English.
+
+Temperature and Sampling Parameters
+
+LLMs generate text by sampling from a probability distribution over the vocabulary at each step. The temperature parameter controls the sharpness of this distribution:
+
+- Temperature = 0: The model always picks the highest-probability token (greedy decoding). Maximally deterministic and consistent, but may be repetitive.
+- Temperature = 0.7 (typical default): Balanced randomness. Suitable for creative tasks.
+- Temperature = 1.0: Sampling directly from the model's output distribution. More varied and unpredictable.
+- Temperature > 1.0: Flattens the distribution further, producing more random (and often incoherent) output.
+
+For RAG Q&A applications, a low temperature (0.0–0.3) is recommended, as the goal is factual accuracy and consistency rather than creativity.
+
+Evaluating LLM Outputs
+
+Evaluating LLM-generated answers is inherently subjective, but several metrics and frameworks exist:
+
+Faithfulness: Does the answer contain only claims that are supported by the retrieved context? (Measured by RAGAS, TruLens, or LLM-as-judge approaches.)
+Answer Relevance: Does the answer address the question asked?
+Context Recall: Did the retrieved chunks contain the information needed to answer the question?
+Hallucination Rate: What fraction of answers contain fabricated claims?
+
+Automated evaluation using a second LLM as a judge (e.g., using GPT-4 to rate the outputs of a smaller model) is a practical approach for iterative development.
+
+Conclusion
+
+Large language models are the generative backbone of RAG systems. Their quality, context window size, and responsiveness to prompting instructions all directly affect the end-user experience. Understanding how to write effective system prompts — particularly grounding instructions that prevent hallucination — and how to manage context window constraints are essential skills for any AI engineer building production RAG applications.

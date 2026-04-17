@@ -1,0 +1,65 @@
+Python for AI Engineering: Essential Libraries and Patterns
+
+Introduction
+
+Python has become the dominant language for artificial intelligence and machine learning engineering. This is not accidental: Python's combination of a simple, readable syntax, a vast ecosystem of scientific and ML libraries, and deep integration with C/C++ extension modules (for performance-critical code) makes it uniquely suited for both rapid experimentation and production AI systems.
+
+This document covers the essential Python libraries used in modern AI engineering, along with key patterns and best practices.
+
+Core Scientific Libraries
+
+NumPy is the foundation of scientific Python. It provides the ndarray — an efficient, multi-dimensional array data structure — and a comprehensive library of mathematical operations that operate on entire arrays without Python-level loops (vectorized computation). Virtually every other scientific Python library represents data as NumPy arrays or objects that interoperate with them.
+
+The key advantage of NumPy is speed: operations are implemented in C and execute orders of magnitude faster than equivalent Python loops. For AI engineering, NumPy is used to manipulate embeddings (which are float32 arrays), to compute dot products and distances between vectors, and to perform batch operations.
+
+Pandas provides labeled data structures — the Series (1D) and DataFrame (2D) — built on top of NumPy, along with an extensive toolkit for data loading, cleaning, transformation, grouping, and aggregation. AI engineers use Pandas to prepare training datasets, inspect data distributions, and manage experiment results. For very large datasets that don't fit in memory, Polars (a Rust-based DataFrame library) is a faster alternative.
+
+Machine Learning Libraries
+
+Scikit-Learn is the standard library for classical machine learning in Python. It provides implementations of hundreds of algorithms (linear models, decision trees, SVMs, clustering, dimensionality reduction) along with a consistent API and utilities for cross-validation, hyperparameter tuning, and pipeline construction. Scikit-learn is commonly used in AI engineering for data preprocessing (scaling, encoding), evaluation metrics, and as a baseline before applying deep learning.
+
+PyTorch is the leading deep learning framework for research and production. It provides an autograd engine for automatic differentiation, a module system for building neural networks, and native support for GPU acceleration via CUDA. Most large language models (including Llama 3, Mistral, and others) are implemented in PyTorch. AI engineers use PyTorch when fine-tuning models, implementing custom neural network layers, or training models from scratch.
+
+Transformers (by Hugging Face) is the most widely used library for working with pre-trained language models. It provides a unified API to download, use, and fine-tune thousands of models (BERT, GPT, T5, Llama, Mistral, etc.) from the Hugging Face Hub. For AI engineers building RAG systems, Transformers is commonly used alongside sentence-transformers for embedding generation.
+
+Sentence-Transformers is a library built on top of Transformers that specializes in producing semantically meaningful sentence and paragraph embeddings. Its SentenceTransformer class provides a simple encode() method that handles tokenization, batching, and normalization. Models like all-MiniLM-L6-v2, all-mpnet-base-v2, and multi-qa-mpnet-base-dot-v1 are the workhorses of retrieval in RAG systems.
+
+API Integration Libraries
+
+Anthropic is the official Python SDK for interacting with Anthropic's Claude models via the API. It provides the Anthropic client class with a messages.create() method that accepts a list of messages (with roles "user" and "assistant") and a system prompt string. Responses are returned as Message objects with a content list of content blocks.
+
+OpenAI is the official Python SDK for GPT models. It has a similar interface: openai.chat.completions.create() with messages and model parameters. The OpenAI SDK also provides access to the embeddings API, which produces high-quality text embeddings (text-embedding-ada-002, text-embedding-3-small, text-embedding-3-large).
+
+Environment and Dependency Management
+
+Python-dotenv loads environment variables from a .env file into os.environ. This is the standard way to manage API keys and other secrets in Python projects: store keys in .env (which is git-ignored), load them at startup with load_dotenv(), and access them with os.getenv(). Never hardcode API keys in source code.
+
+Virtual environments (venv, virtualenv, or conda) are essential for dependency isolation. Each Python project should have its own virtual environment so that its dependencies do not conflict with other projects on the same machine. The standard workflow is:
+
+  python -m venv venv
+  source venv/bin/activate  (Linux/macOS) or venv\Scripts\activate (Windows)
+  pip install -r requirements.txt
+
+Document Parsing Libraries
+
+PyMuPDF (imported as fitz) is a Python binding for the MuPDF rendering library. It is the fastest and most reliable option for extracting text from PDFs in Python. It supports extracting plain text, HTML, and structured JSON representations of PDF content, and can handle multi-column layouts better than most alternatives. It also provides access to page metadata, fonts, and images.
+
+Python-docx is the standard library for reading and writing Microsoft Word (.docx) files. It exposes the document's paragraph structure through a simple API: doc.paragraphs returns a list of Paragraph objects, each with a .text attribute. Tables are accessible via doc.tables.
+
+PyPDF2 and pdfminer.six are older PDF parsing options. They are slower and less accurate than PyMuPDF but are still widely used in tutorials. For new projects, PyMuPDF is recommended.
+
+Best Practices for AI Engineering in Python
+
+Type Hints: Use Python type hints (e.g., def embed_chunks(chunks: List[Dict[str, Any]]) -> List[Dict[str, Any]]) for all function signatures. Type hints improve code readability, enable IDE autocompletion, and allow static type checking with mypy.
+
+Batch Processing: When calling embedding models or LLM APIs, always process data in batches rather than one item at a time. Batching reduces API overhead, enables GPU parallelism, and is typically 10–100x faster than serial processing. The optimal batch size depends on available memory and the model; 32–128 is a common range for embedding models.
+
+Error Handling: API calls can fail due to rate limits, network errors, or invalid inputs. Wrap API calls in try-except blocks and implement exponential backoff for rate limit errors. The tenacity library provides a @retry decorator with configurable backoff strategies.
+
+Logging: Use Python's built-in logging module instead of print statements for production code. Configure log levels (DEBUG, INFO, WARNING, ERROR) to control verbosity. Structure logs in JSON format for compatibility with log aggregation systems.
+
+Pathlib: Use pathlib.Path instead of os.path for file system operations. Path objects support operator overloading (path / "subdir" / "file.txt") and have methods like .read_text(), .write_text(), .exists(), .glob(), and .mkdir(exist_ok=True) that are more Pythonic than the equivalent os functions.
+
+Conclusion
+
+Proficiency with NumPy, Pandas, sentence-transformers, PyMuPDF, and an LLM SDK is sufficient to build a complete, production-quality RAG pipeline in Python. The patterns of batched processing, environment variable management, virtual environments, and type-annotated code are not optional extras — they are the hallmarks of professional AI engineering practice and distinguish maintainable production code from one-off scripts.

@@ -1,0 +1,47 @@
+Introduction to Retrieval-Augmented Generation (RAG)
+
+What is RAG?
+
+Retrieval-Augmented Generation (RAG) is a technique in natural language processing that combines information retrieval with language model generation. Instead of relying solely on the knowledge baked into a language model's parameters during training, RAG systems first retrieve relevant documents or passages from an external knowledge base, and then use those retrieved passages as context when generating an answer.
+
+This approach addresses one of the key limitations of large language models (LLMs): their knowledge is frozen at the time of training. A purely parametric model cannot answer questions about events that occurred after its training cutoff, nor can it access proprietary or domain-specific documents that were not part of its training data. RAG solves this by maintaining a live, updatable document store that can be queried at inference time.
+
+The Core Components of a RAG System
+
+A standard RAG pipeline consists of two major phases: indexing and querying.
+
+During the indexing phase, documents are loaded from a source (local files, databases, APIs), split into manageable chunks, converted into dense vector representations (embeddings) using an embedding model, and stored in a vector database. The vector database is designed for fast approximate nearest-neighbor search, enabling retrieval of semantically similar chunks in milliseconds even across millions of documents.
+
+During the querying phase, the user's question is embedded using the same model used during indexing (this is critical — using different models produces incompatible vector spaces). The resulting query vector is then used to search the vector database for the most similar document chunks. These chunks are assembled into a context window and passed to a language model, which uses them to generate a final, grounded answer.
+
+Why RAG Outperforms Fine-Tuning for Many Use Cases
+
+Fine-tuning a language model on domain-specific data is expensive, time-consuming, and must be repeated every time the knowledge base changes. RAG, by contrast, allows the knowledge base to be updated simply by re-indexing new or modified documents — without touching the language model itself. This makes RAG far more practical for enterprise applications where information evolves continuously.
+
+Furthermore, RAG provides natural explainability: since the model's answer is based on retrieved passages, those passages can be shown to the user as citations. This is a significant advantage in domains like legal, medical, or financial advising where traceability of information is important.
+
+Vector Databases and Embedding Models
+
+The quality of retrieval in a RAG system depends on two factors: the embedding model and the vector database.
+
+The embedding model determines how well semantic similarity is captured. Models such as OpenAI's text-embedding-ada-002 or open-source alternatives like sentence-transformers (e.g. all-MiniLM-L6-v2, all-mpnet-base-v2) produce dense vector representations where semantically similar texts have vectors that are close together in the embedding space, typically measured by cosine similarity.
+
+The vector database stores these embeddings and provides efficient similarity search. Popular options include FAISS (Facebook AI Similarity Search), which is a library rather than a full database and requires manual serialization; ChromaDB, which is embedded, file-backed, and easy to use locally; Qdrant and Weaviate, which are full-featured, server-based solutions suited to production deployments; and Pinecone, a managed cloud service.
+
+Chunking: A Critical Design Decision
+
+How documents are split into chunks has a substantial impact on retrieval quality. If chunks are too small, individual chunks may lack enough context for the LLM to produce a meaningful answer. If chunks are too large, they consume too much of the context window and may dilute the relevance signal.
+
+Common chunking strategies include fixed-size character or word splitting, which is simple but often cuts mid-sentence; sentence-based chunking, which preserves semantic units; paragraph-based chunking, which is natural but produces highly variable chunk sizes; and recursive character splitting, popularized by the LangChain library, which tries paragraph boundaries first and falls back to sentence and then character boundaries.
+
+Overlap between adjacent chunks (typically 10–20% of chunk size) is important to ensure that information at chunk boundaries is not lost. A concept discussed at the end of one chunk should also appear at the beginning of the next.
+
+Grounding and Hallucination Reduction
+
+One of RAG's most important properties is that it reduces hallucination. When the system prompt explicitly instructs the LLM to answer only from the retrieved context and to say "I don't know" if the answer is absent, the model is far less likely to fabricate information. This is sometimes called grounded generation or context-faithful generation.
+
+However, RAG does not eliminate hallucination entirely. If the retrieved chunks happen to be irrelevant to the question (a retrieval failure), the model may still attempt to generate an answer from the noisy context. Evaluating and improving retrieval quality — through better chunking, better embedding models, or reranking — is therefore one of the most impactful areas of RAG system optimization.
+
+Conclusion
+
+Retrieval-Augmented Generation represents a practical and powerful architecture for building knowledge-intensive AI applications. By separating the retrieval of facts from the generation of language, RAG systems gain the flexibility of an updatable knowledge base, the coherence of a language model, and the transparency of source citations. These properties make RAG one of the dominant patterns in applied AI engineering today.

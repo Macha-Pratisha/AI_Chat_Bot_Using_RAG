@@ -1,0 +1,15 @@
+# Core RAG dependencies
+groq==0.13.0
+sentence-transformers==3.3.1
+chromadb==0.6.3
+PyMuPDF==1.25.1
+python-docx==1.1.2
+nltk==3.9.1
+tqdm==4.67.1
+python-dotenv==1.0.1
+
+# Web UI (bonus)
+streamlit==1.41.1
+
+# Utilities
+numpy==1.26.4
